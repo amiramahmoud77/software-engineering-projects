@@ -1,0 +1,208 @@
+@using Sms.Web.Common
+@using Sms.Web.Models.Enums
+@using Sms.Web.ViewModels.Doctor.Grades
+@model GradePageVm
+
+@{
+    ViewData["Title"] = "Grades";
+    var search = ViewData["Search"] as string ?? string.Empty;
+    var selectedCourse = Model.Courses.FirstOrDefault(course => course.CourseId == Model.CourseId);
+}
+
+<section aria-labelledby="grades-heading">
+    <h1 id="grades-heading" class="h2 mb-3">Grades</h1>
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+
+    @if (Model.Courses.Count == 0)
+    {
+        <p class="alert alert-info" role="status">No assigned courses are available for grading.</p>
+    }
+    else
+    {
+        <search aria-labelledby="grades-filter-heading">
+            <h2 id="grades-filter-heading" class="h5">Select a course and search grades</h2>
+            <form asp-controller="Grades" asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
+                <div class="col-md-5">
+                    <label for="grades-course" class="form-label">Course</label>
+                    <select id="grades-course" name="courseId" class="form-select">
+                        @foreach (var course in Model.Courses)
+                        {
+                            <option value="@course.CourseId" selected="@(course.CourseId == Model.CourseId)">
+                                @course.Code - @course.Title
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="grades-search" class="form-label">Search by student name</label>
+                    <input id="grades-search" class="form-control" type="search" name="search" value="@search" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-outline-primary">Apply</button>
+                </div>
+            </form>
+        </search>
+
+        @if (Model.CourseId is not null)
+        {
+            <section aria-labelledby="selected-course-heading">
+                <h2 id="selected-course-heading" class="h4 mb-3">
+                    @selectedCourse?.Code - @selectedCourse?.Title
+                </h2>
+
+                @if (Model.Enrollments.Count == 0)
+                {
+                    <p class="alert alert-info" role="status">
+                        Enroll a student in this course before entering grades.
+                    </p>
+                }
+                else
+                {
+                    <form asp-controller="Grades" asp-action="Enter" method="post"
+                          aria-labelledby="enter-grade-heading" class="card card-body mb-4">
+                        <h3 id="enter-grade-heading" class="h5">Enter a grade</h3>
+                        <input asp-for="NewGrade.CourseId" type="hidden" />
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label asp-for="NewGrade.EnrollmentId" class="form-label">Student</label>
+                                <select asp-for="NewGrade.EnrollmentId" class="form-select">
+                                    <option value="">Select a student</option>
+                                    @foreach (var enrollment in Model.Enrollments)
+                                    {
+                                        <option value="@enrollment.EnrollmentId">@enrollment.StudentName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="NewGrade.EnrollmentId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="NewGrade.GradeType" class="form-label">Grade type</label>
+                                <select asp-for="NewGrade.GradeType" class="form-select">
+                                    <option value="@((int)GradeType.Midterm)">Midterm</option>
+                                    <option value="@((int)GradeType.Final)">Final</option>
+                                    <option value="@((int)GradeType.Practical)">Practical</option>
+                                    <option value="@((int)GradeType.Quiz)">Quiz</option>
+                                </select>
+                                <span asp-validation-for="NewGrade.GradeType" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label asp-for="NewGrade.Score" class="form-label">Score (0-100)</label>
+                                <input asp-for="NewGrade.Score" type="number" min="0" max="100" step="0.01"
+                                       class="form-control" />
+                                <span asp-validation-for="NewGrade.Score" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">Enter grade</button>
+                            </div>
+                        </div>
+                    </form>
+                }
+
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Course grades">
+                    <table class="table table-striped align-middle">
+                        <caption class="visually-hidden">Grades for @selectedCourse?.Code</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Grade type</th>
+                                <th scope="col">Score</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Grades.Items.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">No grades found.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var grade in Model.Grades.Items)
+                                {
+                                    <tr>
+                                        <th scope="row">@grade.StudentName</th>
+                                        <td>@grade.GradeType</td>
+                                        <td>@grade.Score.ToString("F2")</td>
+                                        <td>
+                                            <form asp-controller="Grades" asp-action="Update"
+                                                  asp-route-gradeId="@grade.GradeId" method="post"
+                                                  aria-label="Update @grade.GradeType grade for @grade.StudentName"
+                                                  class="d-flex gap-2">
+                                                <input type="hidden" name="CourseId" value="@Model.CourseId" />
+                                                <label class="visually-hidden" for="score-@grade.GradeId">
+                                                    Score for @grade.StudentName's @grade.GradeType grade
+                                                </label>
+                                                <input id="score-@grade.GradeId" name="Score" type="number"
+                                                       min="0" max="100" step="0.01" value="@grade.Score.ToString("F2")"
+                                                       class="form-control" required />
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.Grades.TotalPages > 0)
+                {
+                    <nav aria-label="Grade record pages">
+                        <ul class="pagination">
+                            <li class="page-item @(Model.Grades.HasPrevious ? string.Empty : "disabled")">
+                                @if (Model.Grades.HasPrevious)
+                                {
+                                    <a class="page-link" asp-controller="Grades" asp-action="Index"
+                                       asp-route-courseId="@Model.CourseId" asp-route-search="@search"
+                                       asp-route-page="@(Model.Grades.PageNumber - 1)"
+                                       asp-route-pageSize="@Model.Grades.PageSize" aria-label="Previous page">
+                                        Previous
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="page-link" aria-disabled="true">Previous</span>
+                                }
+                            </li>
+                            <li class="page-item active">
+                                <span class="page-link" aria-current="page">
+                                    Page @Model.Grades.PageNumber of @Model.Grades.TotalPages
+                                </span>
+                            </li>
+                            <li class="page-item @(Model.Grades.HasNext ? string.Empty : "disabled")">
+                                @if (Model.Grades.HasNext)
+                                {
+                                    <a class="page-link" asp-controller="Grades" asp-action="Index"
+                                       asp-route-courseId="@Model.CourseId" asp-route-search="@search"
+                                       asp-route-page="@(Model.Grades.PageNumber + 1)"
+                                       asp-route-pageSize="@Model.Grades.PageSize" aria-label="Next page">
+                                        Next
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="page-link" aria-disabled="true">Next</span>
+                                }
+                            </li>
+                        </ul>
+                        <p class="text-body-secondary" aria-live="polite">
+                            Showing @Model.Grades.Items.Count of @Model.Grades.TotalCount grades.
+                        </p>
+                    </nav>
+                }
+            </section>
+        }
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

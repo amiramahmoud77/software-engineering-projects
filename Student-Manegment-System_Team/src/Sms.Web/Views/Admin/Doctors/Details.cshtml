@@ -1,0 +1,26 @@
+@model Sms.Web.ViewModels.Admin.Doctors.DoctorDetailsVm
+
+@{
+    ViewData["Title"] = "Doctor details";
+}
+
+<section aria-labelledby="doctor-details-heading">
+    <h1 id="doctor-details-heading" class="h2 mb-4">Doctor details</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Full name</dt>
+        <dd class="col-sm-9">@Model.FullName</dd>
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+        <dt class="col-sm-3">Department</dt>
+        <dd class="col-sm-9">@Model.Department</dd>
+        <dt class="col-sm-3">Created (UTC)</dt>
+        <dd class="col-sm-9"><time datetime="@Model.CreatedAtUtc.ToString("O")">@Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-controller="Doctors" asp-action="Edit" asp-route-id="@Model.DoctorId">Edit</a>
+        <a class="btn btn-outline-secondary" asp-controller="Doctors" asp-action="Index">Back to doctors</a>
+        <form asp-controller="Doctors" asp-action="Delete" asp-route-id="@Model.DoctorId" method="post">
+            <button type="submit" class="btn btn-outline-danger">Deactivate doctor</button>
+        </form>
+    </div>
+</section>

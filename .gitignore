@@ -1,0 +1,32 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+*.pem
+*.pfx
+*.p12
+
+# .NET and IDE output
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+
+# Local databases, backups, logs, and test coverage
+*.bak
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.coverage
+*.coveragexml
+PROMPT.md
+DECISIONS.md
+Student-Manegment-System_Team/pr.pdf

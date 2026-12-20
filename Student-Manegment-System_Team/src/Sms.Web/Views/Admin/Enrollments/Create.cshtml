@@ -1,0 +1,37 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model Sms.Web.ViewModels.Admin.Enrollments.EnrollmentCreateVm
+
+@{
+    ViewData["Title"] = "Enroll a student";
+    var studentOptions = (IEnumerable<SelectListItem>)ViewData["StudentOptions"]!;
+    var courseOptions = (IEnumerable<SelectListItem>)ViewData["CourseOptions"]!;
+}
+
+<section class="mx-auto col-md-8 col-lg-6" aria-labelledby="create-enrollment-heading">
+    <h1 id="create-enrollment-heading" class="h2 mb-4">Enroll a student</h1>
+    <form asp-controller="Enrollments" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="StudentId" class="form-label">Student</label>
+            <select asp-for="StudentId" asp-items="studentOptions" class="form-select">
+                <option value="">Select a student</option>
+            </select>
+            <span asp-validation-for="StudentId" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="CourseId" class="form-label">Course</label>
+            <select asp-for="CourseId" asp-items="courseOptions" class="form-select">
+                <option value="">Select a course</option>
+            </select>
+            <span asp-validation-for="CourseId" class="text-danger"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create enrollment</button>
+            <a class="btn btn-outline-secondary" asp-controller="Enrollments" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

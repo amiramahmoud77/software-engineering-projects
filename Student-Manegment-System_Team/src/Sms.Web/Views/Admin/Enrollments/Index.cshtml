@@ -1,0 +1,118 @@
+@using Sms.Web.Common
+@using Sms.Web.ViewModels.Admin.Enrollments
+@model PagedList<EnrollmentListItemVm>
+
+@{
+    ViewData["Title"] = "Enrollments";
+    var search = ViewData["Search"] as string ?? string.Empty;
+}
+
+<section aria-labelledby="enrollments-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h1 id="enrollments-heading" class="h2 mb-0">Enrollments</h1>
+        <a class="btn btn-primary" asp-controller="Enrollments" asp-action="Create">Enroll a student</a>
+    </div>
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+
+    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-sm-8 col-md-6">
+            <label for="enrollment-search" class="form-label">Search by student or course code</label>
+            <input id="enrollment-search" class="form-control" type="search" name="search" value="@search" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Enrollment directory">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Enrolled students and their courses</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Course code</th>
+                    <th scope="col">Enrolled (UTC)</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-4">No enrollments found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var enrollment in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row">@enrollment.StudentName</th>
+                            <td>@enrollment.CourseCode</td>
+                            <td>
+                                <time datetime="@enrollment.EnrollDateUtc.ToString("O")">
+                                    @enrollment.EnrollDateUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")
+                                </time>
+                            </td>
+                            <td>
+                                <form asp-controller="Enrollments" asp-action="Remove"
+                                      asp-route-id="@enrollment.EnrollmentId" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Remove enrollment
+                                        <span class="visually-hidden"> for @enrollment.StudentName in @enrollment.CourseCode</span>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 0)
+    {
+        <nav aria-label="Enrollment list pages">
+            <ul class="pagination">
+                <li class="page-item @(Model.HasPrevious ? string.Empty : "disabled")">
+                    @if (Model.HasPrevious)
+                    {
+                        <a class="page-link" asp-controller="Enrollments" asp-action="Index"
+                           asp-route-search="@search" asp-route-page="@(Model.PageNumber - 1)"
+                           asp-route-pageSize="@Model.PageSize" aria-label="Previous page">Previous</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Previous</span>
+                    }
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" aria-current="page">Page @Model.PageNumber of @Model.TotalPages</span>
+                </li>
+                <li class="page-item @(Model.HasNext ? string.Empty : "disabled")">
+                    @if (Model.HasNext)
+                    {
+                        <a class="page-link" asp-controller="Enrollments" asp-action="Index"
+                           asp-route-search="@search" asp-route-page="@(Model.PageNumber + 1)"
+                           asp-route-pageSize="@Model.PageSize" aria-label="Next page">Next</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Next</span>
+                    }
+                </li>
+            </ul>
+            <p class="text-body-secondary" aria-live="polite">
+                Showing @Model.Items.Count of @Model.TotalCount enrollments.
+            </p>
+        </nav>
+    }
+</section>

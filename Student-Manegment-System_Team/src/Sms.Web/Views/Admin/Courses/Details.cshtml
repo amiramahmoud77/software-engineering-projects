@@ -1,0 +1,30 @@
+@model Sms.Web.ViewModels.Admin.Courses.CourseDetailsVm
+
+@{
+    ViewData["Title"] = "Course details";
+}
+
+<section aria-labelledby="course-details-heading">
+    <h1 id="course-details-heading" class="h2 mb-4">Course details</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Course code</dt>
+        <dd class="col-sm-9">@Model.Code</dd>
+        <dt class="col-sm-3">Title</dt>
+        <dd class="col-sm-9">@Model.Title</dd>
+        <dt class="col-sm-3">Credit hours</dt>
+        <dd class="col-sm-9">@Model.CreditHours</dd>
+        <dt class="col-sm-3">Doctor</dt>
+        <dd class="col-sm-9">@Model.DoctorName</dd>
+        <dt class="col-sm-3">Enrolled students</dt>
+        <dd class="col-sm-9">@Model.EnrolledStudentsCount</dd>
+        <dt class="col-sm-3">Created (UTC)</dt>
+        <dd class="col-sm-9"><time datetime="@Model.CreatedAtUtc.ToString("O")">@Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-controller="Courses" asp-action="Edit" asp-route-id="@Model.CourseId">Edit</a>
+        <a class="btn btn-outline-secondary" asp-controller="Courses" asp-action="Index">Back to courses</a>
+        <form asp-controller="Courses" asp-action="Delete" asp-route-id="@Model.CourseId" method="post">
+            <button type="submit" class="btn btn-outline-danger">Deactivate course</button>
+        </form>
+    </div>
+</section>

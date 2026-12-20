@@ -1,0 +1,36 @@
+@model Sms.Web.ViewModels.Admin.Students.StudentEditVm
+
+@{
+    ViewData["Title"] = "Edit student";
+}
+
+<section class="mx-auto col-md-8 col-lg-6" aria-labelledby="edit-student-heading">
+    <h1 id="edit-student-heading" class="h2 mb-4">Edit student</h1>
+    <form asp-controller="Students" asp-action="Edit" asp-route-id="@Model.StudentId" method="post">
+        <input asp-for="StudentId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">Full name</label>
+            <input asp-for="FullName" class="form-control" autocomplete="name" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">Phone</label>
+            <input asp-for="Phone" class="form-control" autocomplete="tel" inputmode="tel" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-outline-secondary" asp-controller="Students" asp-action="Details" asp-route-id="@Model.StudentId">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

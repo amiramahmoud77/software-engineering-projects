@@ -1,0 +1,101 @@
+@using Sms.Web.Common
+@using Sms.Web.ViewModels.Admin.Doctors
+@model PagedList<DoctorListItemVm>
+
+@{
+    ViewData["Title"] = "Doctors";
+    var search = ViewData["Search"] as string ?? string.Empty;
+}
+
+<section aria-labelledby="doctors-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h1 id="doctors-heading" class="h2 mb-0">Doctors</h1>
+        <a class="btn btn-primary" asp-controller="Doctors" asp-action="Create">Add doctor</a>
+    </div>
+
+    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-sm-8 col-md-6">
+            <label for="doctor-search" class="form-label">Search doctors</label>
+            <input id="doctor-search" class="form-control" type="search" name="search" value="@search" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Doctor directory">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Doctor directory and departments</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Full name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Department</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-4">No doctors found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var doctor in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row">@doctor.FullName</th>
+                            <td>@doctor.Email</td>
+                            <td>@doctor.Department</td>
+                            <td class="text-nowrap">
+                                <a asp-controller="Doctors" asp-action="Details" asp-route-id="@doctor.DoctorId">Details</a>
+                                <span aria-hidden="true"> · </span>
+                                <a asp-controller="Doctors" asp-action="Edit" asp-route-id="@doctor.DoctorId">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 0)
+    {
+        <nav aria-label="Doctor list pages">
+            <ul class="pagination">
+                <li class="page-item @(Model.HasPrevious ? string.Empty : "disabled")">
+                    @if (Model.HasPrevious)
+                    {
+                        <a class="page-link" asp-controller="Doctors" asp-action="Index"
+                           asp-route-search="@search" asp-route-page="@(Model.PageNumber - 1)"
+                           asp-route-pageSize="@Model.PageSize" aria-label="Previous page">Previous</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Previous</span>
+                    }
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" aria-current="page">Page @Model.PageNumber of @Model.TotalPages</span>
+                </li>
+                <li class="page-item @(Model.HasNext ? string.Empty : "disabled")">
+                    @if (Model.HasNext)
+                    {
+                        <a class="page-link" asp-controller="Doctors" asp-action="Index"
+                           asp-route-search="@search" asp-route-page="@(Model.PageNumber + 1)"
+                           asp-route-pageSize="@Model.PageSize" aria-label="Next page">Next</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Next</span>
+                    }
+                </li>
+            </ul>
+            <p class="text-body-secondary" aria-live="polite">
+                Showing @Model.Items.Count of @Model.TotalCount doctors.
+            </p>
+        </nav>
+    }
+</section>

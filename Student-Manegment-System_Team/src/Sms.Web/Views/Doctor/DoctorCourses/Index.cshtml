@@ -1,0 +1,101 @@
+@using Sms.Web.Common
+@using Sms.Web.ViewModels.Doctor.Courses
+@model PagedList<AssignedCourseListItemVm>
+
+@{
+    ViewData["Title"] = "My courses";
+    var search = ViewData["Search"] as string ?? string.Empty;
+}
+
+<section aria-labelledby="doctor-courses-heading">
+    <h1 id="doctor-courses-heading" class="h2 mb-3">My courses</h1>
+
+    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+        <div class="col-sm-8 col-md-6">
+            <label for="course-search" class="form-label">Search my courses</label>
+            <input id="course-search" class="form-control" type="search" name="search" value="@search" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </div>
+    </form>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Assigned course list">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Courses assigned to you</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Course code</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Credit hours</th>
+                    <th scope="col">Enrolled students</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4">No assigned courses found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var course in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row">@course.Code</th>
+                            <td>@course.Title</td>
+                            <td>@course.CreditHours</td>
+                            <td>@course.EnrolledStudentsCount</td>
+                            <td>
+                                <a asp-controller="DoctorCourses" asp-action="Students"
+                                   asp-route-courseId="@course.CourseId">
+                                    View students
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 0)
+    {
+        <nav aria-label="Assigned course pages">
+            <ul class="pagination">
+                <li class="page-item @(Model.HasPrevious ? string.Empty : "disabled")">
+                    @if (Model.HasPrevious)
+                    {
+                        <a class="page-link" asp-controller="DoctorCourses" asp-action="Index"
+                           asp-route-search="@search" asp-route-page="@(Model.PageNumber - 1)"
+                           asp-route-pageSize="@Model.PageSize" aria-label="Previous page">Previous</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Previous</span>
+                    }
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" aria-current="page">Page @Model.PageNumber of @Model.TotalPages</span>
+                </li>
+                <li class="page-item @(Model.HasNext ? string.Empty : "disabled")">
+                    @if (Model.HasNext)
+                    {
+                        <a class="page-link" asp-controller="DoctorCourses" asp-action="Index"
+                           asp-route-search="@search" asp-route-page="@(Model.PageNumber + 1)"
+                           asp-route-pageSize="@Model.PageSize" aria-label="Next page">Next</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Next</span>
+                    }
+                </li>
+            </ul>
+            <p class="text-body-secondary" aria-live="polite">
+                Showing @Model.Items.Count of @Model.TotalCount courses.
+            </p>
+        </nav>
+    }
+</section>

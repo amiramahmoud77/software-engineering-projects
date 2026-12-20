@@ -1,0 +1,86 @@
+@using Sms.Web.Common
+@using Sms.Web.ViewModels.Doctor.Courses
+@model CourseStudentsVm
+
+@{
+    ViewData["Title"] = "Course students";
+}
+
+<section aria-labelledby="course-students-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <h1 id="course-students-heading" class="h2 mb-0">Enrolled students</h1>
+        <a class="btn btn-outline-secondary" asp-controller="DoctorCourses" asp-action="Index">
+            Back to my courses
+        </a>
+    </div>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Students enrolled in this course">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Students enrolled in course @Model.CourseId</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Student ID</th>
+                    <th scope="col">Student name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Students.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="2" class="text-center py-4">No active students are enrolled in this course.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var student in Model.Students.Items)
+                    {
+                        <tr>
+                            <th scope="row">@student.StudentId</th>
+                            <td>@student.FullName</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Students.TotalPages > 0)
+    {
+        <nav aria-label="Enrolled student pages">
+            <ul class="pagination">
+                <li class="page-item @(Model.Students.HasPrevious ? string.Empty : "disabled")">
+                    @if (Model.Students.HasPrevious)
+                    {
+                        <a class="page-link" asp-controller="DoctorCourses" asp-action="Students"
+                           asp-route-courseId="@Model.CourseId" asp-route-page="@(Model.Students.PageNumber - 1)"
+                           asp-route-pageSize="@Model.Students.PageSize" aria-label="Previous page">Previous</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Previous</span>
+                    }
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" aria-current="page">
+                        Page @Model.Students.PageNumber of @Model.Students.TotalPages
+                    </span>
+                </li>
+                <li class="page-item @(Model.Students.HasNext ? string.Empty : "disabled")">
+                    @if (Model.Students.HasNext)
+                    {
+                        <a class="page-link" asp-controller="DoctorCourses" asp-action="Students"
+                           asp-route-courseId="@Model.CourseId" asp-route-page="@(Model.Students.PageNumber + 1)"
+                           asp-route-pageSize="@Model.Students.PageSize" aria-label="Next page">Next</a>
+                    }
+                    else
+                    {
+                        <span class="page-link" aria-disabled="true">Next</span>
+                    }
+                </li>
+            </ul>
+            <p class="text-body-secondary" aria-live="polite">
+                Showing @Model.Students.Items.Count of @Model.Students.TotalCount students.
+            </p>
+        </nav>
+    }
+</section>
