@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="AppBg" Color="#1A3150"/><SolidColorBrush x:Key="CardBg" Color="#233F5F"/>
+  <SolidColorBrush x:Key="InputBg" Color="#2C4A6D"/><SolidColorBrush x:Key="SidebarBg" Color="#12283C"/>
+  <SolidColorBrush x:Key="BorderCol" Color="#37567E"/><SolidColorBrush x:Key="Primary" Color="#1FBF9F"/>
+  <SolidColorBrush x:Key="TextMain" Color="#F1F5F9"/><SolidColorBrush x:Key="TextMuted" Color="#A9B8C9"/>
+  <SolidColorBrush x:Key="Danger" Color="#F28B82"/><SolidColorBrush x:Key="Warning" Color="#F6C453"/>
+</ResourceDictionary>
