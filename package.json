@@ -1,0 +1,30 @@
+{
+  "name": "restaurant-reservation-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Restaurant table reservation system with customer booking flow and admin dashboard",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "node scripts/init-env.mjs && prisma migrate deploy && npm run db:seed",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma migrate reset --force",
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --workspace backend",
+    "dev:web": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend && npm run build --workspace backend",
+    "start": "npm run start --workspace backend",
+    "test": "node --test tests/api.test.mjs",
+    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend"
+  },
+  "devDependencies": {
+    "concurrently": "10.1.0",
+    "prisma": "6.19.3",
+    "tsx": "4.23.16"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}
