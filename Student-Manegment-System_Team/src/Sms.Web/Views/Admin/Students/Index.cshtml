@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.ViewModels.Admin.Students
 @model PagedList<StudentListItemVm>
 
@@ -8,12 +8,16 @@
 }
 
 <section aria-labelledby="students-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <h1 id="students-heading" class="h2 mb-0">Students</h1>
-        <a class="btn btn-primary" asp-controller="Students" asp-action="Create">Add student</a>
-    </div>
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Administration</span>
+            <h1 id="students-heading">Students</h1>
+            <p>Every student on record, with their contact details. Use the search box to find one quickly.</p>
+        </div>
+        <div class="met-page-head__actions"><a class="btn btn-primary" asp-controller="Students" asp-action="Create">Add student</a></div>
+    </header>
 
-    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+    <form method="get" class="met-toolbar row g-2 align-items-end" role="search">
         <div class="col-sm-8 col-md-6">
             <label for="student-search" class="form-label">Search students</label>
             <input id="student-search" class="form-control" type="search" name="search" value="@search" />
@@ -38,7 +42,7 @@
                 @if (Model.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="4" class="text-center py-4">No students found.</td>
+                        <td colspan="4"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No students found.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                     </tr>
                 }
                 else

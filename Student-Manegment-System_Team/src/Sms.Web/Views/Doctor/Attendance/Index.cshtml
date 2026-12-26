@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.Models.Enums
 @using Sms.Web.ViewModels.Doctor.Attendance
 @model AttendancePageVm
@@ -10,7 +10,13 @@
 }
 
 <section aria-labelledby="attendance-heading">
-    <h1 id="attendance-heading" class="h2 mb-3">Attendance</h1>
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Teaching</span>
+            <h1 id="attendance-heading">Attendance</h1>
+            <p>Record who attended each session of your courses.</p>
+        </div>
+    </header>
 
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
@@ -119,7 +125,7 @@
                             @if (Model.Attendance.Items.Count == 0)
                             {
                                 <tr>
-                                    <td colspan="5" class="text-center py-4">No attendance records found.</td>
+                                    <td colspan="5"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No attendance records found.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                                 </tr>
                             }
                             else

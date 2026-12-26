@@ -1,0 +1,55 @@
+@using Sms.Web.ViewModels.Student.Portal
+@model StudentPortalVm
+
+@{
+    ViewData["Title"] = "My attendance";
+}
+
+<section aria-labelledby="student-attendance-heading">
+    <h1 id="student-attendance-heading" class="h2 mb-3">My attendance</h1>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Attendance records">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Attendance recorded by your doctors</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Course</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Attendance.Count == 0)
+                {
+                    <tr>
+                        <td colspan="3" class="text-center py-4">No attendance has been recorded yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var record in Model.Attendance)
+                    {
+                        <tr>
+                            <th scope="row">@record.DateUtc.ToLocalTime().ToString("yyyy-MM-dd")</th>
+                            <td>@record.CourseCode - @record.CourseTitle</td>
+                            <td>
+                                @if (record.IsPresent)
+                                {
+                                    <span class="badge text-bg-success">Present</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-danger">Absent</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-body-secondary" aria-live="polite">
+        Present: @Model.PresentCount · Absent: @Model.AbsentCount
+    </p>
+</section>

@@ -1,0 +1,55 @@
+﻿@using Sms.Web.ViewModels.Student.Portal
+@model StudentPortalVm
+
+@{
+    ViewData["Title"] = "My grades";
+}
+
+<section aria-labelledby="student-grades-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Student portal</span>
+            <h1 id="student-grades-heading">My grades</h1>
+            <p>Every grade your doctors have entered for you.</p>
+        </div>
+    </header>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Grades">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Grades entered by your doctors</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Grade type</th>
+                    <th scope="col">Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Grades.Count == 0)
+                {
+                    <tr>
+                        <td colspan="3"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No grades have been entered yet.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var grade in Model.Grades)
+                    {
+                        <tr>
+                            <th scope="row">@grade.CourseCode - @grade.CourseTitle</th>
+                            <td>@grade.GradeType</td>
+                            <td>@grade.Score.ToString("F2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.AverageScore is not null)
+    {
+        <p class="text-body-secondary" aria-live="polite">
+            Your average across all recorded grades is @Model.AverageScore.Value.ToString("F2").
+        </p>
+    }
+</section>

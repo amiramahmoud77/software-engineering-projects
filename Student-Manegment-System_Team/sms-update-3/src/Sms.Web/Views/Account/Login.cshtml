@@ -1,0 +1,50 @@
+@model Sms.Web.ViewModels.Account.LoginViewModel
+
+@{
+    var role = ViewData["Role"] as string;
+    var heading = string.IsNullOrWhiteSpace(role) ? "Sign in" : $"Sign in as {role}";
+    ViewData["Title"] = heading;
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var demoAccount = role switch
+    {
+        "Admin" => "admin@sms.local / Admin@123",
+        "Doctor" => "doctor@sms.local / Doctor@123",
+        "Student" => "student@sms.local / Student@123",
+        _ => null
+    };
+}
+
+<section class="mx-auto col-md-8 col-lg-5" aria-labelledby="login-heading">
+    <h1 id="login-heading" class="h2 mb-4">@heading</h1>
+
+    @if (demoAccount is not null)
+    {
+        <p class="alert alert-info" role="status">
+            Demo account: <strong>@demoAccount</strong>
+        </p>
+    }
+
+    <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" autocomplete="username" inputmode="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Password</label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Sign in</button>
+        <a class="btn btn-link" asp-controller="Home" asp-action="Index">Back to home</a>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.ViewModels.Admin.Doctors
 @model PagedList<DoctorListItemVm>
 
@@ -8,12 +8,16 @@
 }
 
 <section aria-labelledby="doctors-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <h1 id="doctors-heading" class="h2 mb-0">Doctors</h1>
-        <a class="btn btn-primary" asp-controller="Doctors" asp-action="Create">Add doctor</a>
-    </div>
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Administration</span>
+            <h1 id="doctors-heading">Doctors</h1>
+            <p>Teaching staff and the department each doctor belongs to.</p>
+        </div>
+        <div class="met-page-head__actions"><a class="btn btn-primary" asp-controller="Doctors" asp-action="Create">Add doctor</a></div>
+    </header>
 
-    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+    <form method="get" class="met-toolbar row g-2 align-items-end" role="search">
         <div class="col-sm-8 col-md-6">
             <label for="doctor-search" class="form-label">Search doctors</label>
             <input id="doctor-search" class="form-control" type="search" name="search" value="@search" />
@@ -38,7 +42,7 @@
                 @if (Model.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="4" class="text-center py-4">No doctors found.</td>
+                        <td colspan="4"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No doctors found.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                     </tr>
                 }
                 else

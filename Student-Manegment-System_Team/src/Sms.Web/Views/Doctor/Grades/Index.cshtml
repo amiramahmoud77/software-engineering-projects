@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.Models.Enums
 @using Sms.Web.ViewModels.Doctor.Grades
 @model GradePageVm
@@ -10,7 +10,13 @@
 }
 
 <section aria-labelledby="grades-heading">
-    <h1 id="grades-heading" class="h2 mb-3">Grades</h1>
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Teaching</span>
+            <h1 id="grades-heading">Grades</h1>
+            <p>Enter and update the grades you record for your students.</p>
+        </div>
+    </header>
 
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
@@ -120,7 +126,7 @@
                             @if (Model.Grades.Items.Count == 0)
                             {
                                 <tr>
-                                    <td colspan="4" class="text-center py-4">No grades found.</td>
+                                    <td colspan="4"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No grades found.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                                 </tr>
                             }
                             else

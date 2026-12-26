@@ -10,9 +10,10 @@ public sealed class AccountController(SignInManager<ApplicationUser> signInManag
 {
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public IActionResult Login(string? returnUrl = null, string? role = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
+        ViewData["Role"] = role;
         return View(new LoginViewModel());
     }
 
@@ -21,9 +22,11 @@ public sealed class AccountController(SignInManager<ApplicationUser> signInManag
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(
         LoginViewModel model,
-        string? returnUrl = null)
+        string? returnUrl = null,
+        string? role = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
+        ViewData["Role"] = role;
         if (!ModelState.IsValid)
         {
             return View(model);

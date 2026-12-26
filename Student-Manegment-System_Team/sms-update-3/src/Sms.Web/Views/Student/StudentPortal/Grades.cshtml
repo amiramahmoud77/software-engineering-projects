@@ -1,0 +1,49 @@
+@using Sms.Web.ViewModels.Student.Portal
+@model StudentPortalVm
+
+@{
+    ViewData["Title"] = "My grades";
+}
+
+<section aria-labelledby="student-grades-heading">
+    <h1 id="student-grades-heading" class="h2 mb-3">My grades</h1>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Grades">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Grades entered by your doctors</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Course</th>
+                    <th scope="col">Grade type</th>
+                    <th scope="col">Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Grades.Count == 0)
+                {
+                    <tr>
+                        <td colspan="3" class="text-center py-4">No grades have been entered yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var grade in Model.Grades)
+                    {
+                        <tr>
+                            <th scope="row">@grade.CourseCode - @grade.CourseTitle</th>
+                            <td>@grade.GradeType</td>
+                            <td>@grade.Score.ToString("F2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.AverageScore is not null)
+    {
+        <p class="text-body-secondary" aria-live="polite">
+            Your average across all recorded grades is @Model.AverageScore.Value.ToString("F2").
+        </p>
+    }
+</section>

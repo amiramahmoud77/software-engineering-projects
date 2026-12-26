@@ -1,8 +1,142 @@
-﻿@{
-    ViewData["Title"] = "Dashboard";
+@{
+    ViewData["Title"] = "Home";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var roleName = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Doctor") ? "Doctor" : User.IsInRole("Student") ? "Student" : string.Empty;
+    var displayName = User.Identity?.Name ?? string.Empty;
+
+    var quickLinks = User.IsInRole("Admin")
+        ? new[]
+        {
+            new { Controller = "Students", Action = "Index", Title = "Students", Text = "Add students and keep their records up to date." },
+            new { Controller = "Doctors", Action = "Index", Title = "Doctors", Text = "Manage the teaching staff and their departments." },
+            new { Controller = "Courses", Action = "Index", Title = "Courses", Text = "Create courses and assign each one to a doctor." },
+            new { Controller = "Enrollments", Action = "Index", Title = "Enrollments", Text = "Enroll students in the courses they take." }
+        }
+        : User.IsInRole("Doctor")
+            ? new[]
+            {
+                new { Controller = "DoctorCourses", Action = "Index", Title = "My courses", Text = "The courses assigned to you this term." },
+                new { Controller = "Attendance", Action = "Index", Title = "Attendance", Text = "Record who attended each session." },
+                new { Controller = "Grades", Action = "Index", Title = "Grades", Text = "Enter and update the marks for your students." }
+            }
+            : new[]
+            {
+                new { Controller = "StudentPortal", Action = "Dashboard", Title = "Dashboard", Text = "Your summary at a glance." },
+                new { Controller = "StudentPortal", Action = "Courses", Title = "My courses", Text = "The courses you are enrolled in." },
+                new { Controller = "StudentPortal", Action = "Grades", Title = "My grades", Text = "Every mark recorded for you." },
+                new { Controller = "StudentPortal", Action = "Attendance", Title = "My attendance", Text = "The sessions you attended and missed." }
+            };
+
+    var steps = User.IsInRole("Admin")
+        ? new[]
+        {
+            new { Number = "1", Title = "Set up the people", Text = "Add doctors and students. Each one gets an account and a temporary password." },
+            new { Number = "2", Title = "Build the catalog", Text = "Create the courses and assign each course to the doctor who teaches it." },
+            new { Number = "3", Title = "Enroll and follow up", Text = "Enroll students in their courses, then check attendance and grades from the doctors." }
+        }
+        : User.IsInRole("Doctor")
+            ? new[]
+            {
+                new { Number = "1", Title = "Open your course", Text = "Start from My courses and pick the course you are teaching." },
+                new { Number = "2", Title = "Record attendance", Text = "Mark who attended each session from the Attendance page." },
+                new { Number = "3", Title = "Enter the marks", Text = "Add grades on the Grades page; students see them immediately." }
+            }
+            : new[]
+            {
+                new { Number = "1", Title = "Check your courses", Text = "My courses lists everything you are enrolled in this term." },
+                new { Number = "2", Title = "Follow your grades", Text = "Every mark your doctors enter shows up under My grades." },
+                new { Number = "3", Title = "Watch your attendance", Text = "My attendance shows the sessions you attended and the ones you missed." }
+            };
 }
 
-<div class="text-center">
-    <h1 class="display-4">University Student Management System</h1>
-    <p>Welcome to your dashboard.</p>
-</div>
+@if (isSignedIn)
+{
+    <section class="met-welcome mb-4" aria-labelledby="welcome-heading">
+        <p class="met-hero__eyebrow mb-2">Signed in as @roleName</p>
+        <h1 id="welcome-heading" class="mb-2">Welcome To MET</h1>
+        <p>University Student Management System &middot; @displayName</p>
+    </section>
+
+    @await Component.InvokeAsync("HomeSummary")
+
+    <section class="mt-4" aria-labelledby="quick-heading">
+        <h2 id="quick-heading" class="h5 mb-3">Where do you want to go?</h2>
+        <div class="row g-3">
+            @foreach (var link in quickLinks)
+            {
+                <div class="col-sm-6 col-xl-3">
+                    <a class="met-role-tile text-decoration-none h-100" asp-controller="@link.Controller" asp-action="@link.Action">
+                        <h3>@link.Title</h3>
+                        <p class="mb-3">@link.Text</p>
+                        <span class="fw-semibold" style="color:var(--met-primary);font-size:.86rem">Open &rarr;</span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="met-panel mt-4" aria-labelledby="how-heading">
+        <div class="met-panel__head">
+            <div>
+                <h2 id="how-heading">How this works</h2>
+                <p>Three steps from here to the page you need.</p>
+            </div>
+        </div>
+        <div class="met-panel__body">
+            <ol class="met-steps">
+                @foreach (var step in steps)
+                {
+                    <li class="met-step">
+                        <span class="met-step__number" aria-hidden="true">@step.Number</span>
+                        <span>
+                            <span class="met-step__title">@step.Title</span>
+                            <span class="met-step__text">@step.Text</span>
+                        </span>
+                    </li>
+                }
+            </ol>
+        </div>
+    </section>
+}
+else
+{
+    <div class="container py-4">
+        <section class="met-hero text-center" aria-labelledby="home-heading">
+            <p class="met-hero__eyebrow">University Student Management System</p>
+            <h1 id="home-heading" class="display-5 mb-3">Welcome To MET</h1>
+            <p class="lead mx-auto col-lg-8 mb-4">
+                Students, doctors, courses, enrollments, attendance and grades in one place.
+            </p>
+            <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Login">Sign in</a>
+        </section>
+
+        <section aria-labelledby="roles-heading" class="py-4">
+            <h2 id="roles-heading" class="h4 text-center mb-2">Three ways in</h2>
+            <p class="text-center text-body-secondary mb-4">Each role gets its own menu and its own pages.</p>
+
+            <div class="row g-3 justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    <div class="met-role-tile met-role-tile--doctor">
+                        <h3>Doctor</h3>
+                        <p>Sees the courses assigned to them, records attendance and enters grades.</p>
+                        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login" asp-route-role="Doctor">Doctor sign in</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="met-role-tile met-role-tile--admin">
+                        <h3>Admin</h3>
+                        <p>Adds students and doctors, creates courses and enrolls students in them.</p>
+                        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login" asp-route-role="Admin">Admin sign in</a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="met-role-tile met-role-tile--student">
+                        <h3>Student</h3>
+                        <p>Sees their courses, their grades and their attendance record.</p>
+                        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login" asp-route-role="Student">Student sign in</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+}

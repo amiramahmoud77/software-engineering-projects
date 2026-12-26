@@ -1,6 +1,64 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacy policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<section aria-labelledby="privacy-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">About this site</span>
+            <h1 id="privacy-heading">Privacy policy</h1>
+            <p>What the system stores, who can see it, and how long it stays.</p>
+        </div>
+    </header>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="met-panel" aria-labelledby="privacy-data-heading">
+                <div class="met-panel__head">
+                    <div>
+                        <h2 id="privacy-data-heading">What we store</h2>
+                        <p>Only what the university needs to run courses.</p>
+                    </div>
+                </div>
+                <div class="met-panel__body">
+                    <ul class="mb-0 ps-3">
+                        <li>Your name, email address and phone number.</li>
+                        <li>Your role in the system: student, doctor or administrator.</li>
+                        <li>The courses you are enrolled in or assigned to, your grades and your attendance record.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="met-panel" aria-labelledby="privacy-access-heading">
+                <div class="met-panel__head">
+                    <div>
+                        <h2 id="privacy-access-heading">Who can see it</h2>
+                        <p>Access follows your role, nothing more.</p>
+                    </div>
+                </div>
+                <div class="met-panel__body">
+                    <ul class="mb-0 ps-3">
+                        <li><strong>Students</strong> see their own courses, grades and attendance only.</li>
+                        <li><strong>Doctors</strong> see the courses assigned to them and the students enrolled in those courses.</li>
+                        <li><strong>Administrators</strong> manage students, doctors, courses and enrollments.</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="met-panel" aria-labelledby="privacy-help-heading">
+                <div class="met-panel__head">
+                    <div>
+                        <h2 id="privacy-help-heading">Questions</h2>
+                        <p>About your record or your account.</p>
+                    </div>
+                </div>
+                <div class="met-panel__body">
+                    <p class="mb-3">Contact the faculty administration office and mention your student or staff email address.</p>
+                    <a class="btn btn-outline-primary w-100" asp-controller="Home" asp-action="Index">Back to home</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,56 @@
+﻿@using Sms.Web.ViewModels.Student.Portal
+@model StudentPortalVm
+
+@{
+    ViewData["Title"] = "My courses";
+}
+
+<section aria-labelledby="student-courses-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Student portal</span>
+            <h1 id="student-courses-heading">My courses</h1>
+            <p>The courses you are enrolled in this term.</p>
+        </div>
+    </header>
+
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Enrolled courses">
+        <table class="table table-striped align-middle">
+            <caption class="visually-hidden">Courses you are enrolled in</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Course code</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Credit hours</th>
+                    <th scope="col">Doctor</th>
+                    <th scope="col">Enrolled on</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Courses.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">You are not enrolled in any course yet.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <th scope="row">@course.Code</th>
+                            <td>@course.Title</td>
+                            <td>@course.CreditHours</td>
+                            <td>@course.DoctorName</td>
+                            <td>@course.EnrolledOnUtc.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-body-secondary" aria-live="polite">
+        Showing @Model.Courses.Count course(s), @Model.CreditHours credit hours in total.
+    </p>
+</section>

@@ -1,0 +1,62 @@
+@using Sms.Web.ViewModels.Student.Portal
+@model StudentPortalVm
+
+@{
+    ViewData["Title"] = "My dashboard";
+}
+
+<section aria-labelledby="student-dashboard-heading">
+    <h1 id="student-dashboard-heading" class="h2 mb-1">Welcome, @Model.FullName</h1>
+    <p class="text-body-secondary mb-4">@Model.Email · @Model.Phone</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-body-secondary">My courses</h2>
+                    <p class="display-6 mb-0">@Model.Courses.Count</p>
+                    <p class="text-body-secondary mb-0">@Model.CreditHours credit hours</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-body-secondary">Average score</h2>
+                    <p class="display-6 mb-0">@(Model.AverageScore?.ToString("F2") ?? "-")</p>
+                    <p class="text-body-secondary mb-0">Out of 100</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-body-secondary">Days present</h2>
+                    <p class="display-6 mb-0">@Model.PresentCount</p>
+                    <p class="text-body-secondary mb-0">Recorded by your doctors</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-body-secondary">Days absent</h2>
+                    <p class="display-6 mb-0">@Model.AbsentCount</p>
+                    <p class="text-body-secondary mb-0">Recorded by your doctors</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="list-group">
+        <a class="list-group-item list-group-item-action" asp-controller="StudentPortal" asp-action="Courses">
+            My courses
+        </a>
+        <a class="list-group-item list-group-item-action" asp-controller="StudentPortal" asp-action="Grades">
+            My grades
+        </a>
+        <a class="list-group-item list-group-item-action" asp-controller="StudentPortal" asp-action="Attendance">
+            My attendance
+        </a>
+    </div>
+</section>

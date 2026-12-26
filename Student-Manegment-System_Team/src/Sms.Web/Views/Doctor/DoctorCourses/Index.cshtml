@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.ViewModels.Doctor.Courses
 @model PagedList<AssignedCourseListItemVm>
 
@@ -8,9 +8,15 @@
 }
 
 <section aria-labelledby="doctor-courses-heading">
-    <h1 id="doctor-courses-heading" class="h2 mb-3">My courses</h1>
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Teaching</span>
+            <h1 id="doctor-courses-heading">My courses</h1>
+            <p>The courses assigned to you this term, with their enrolled student counts.</p>
+        </div>
+    </header>
 
-    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+    <form method="get" class="met-toolbar row g-2 align-items-end" role="search">
         <div class="col-sm-8 col-md-6">
             <label for="course-search" class="form-label">Search my courses</label>
             <input id="course-search" class="form-control" type="search" name="search" value="@search" />
@@ -36,7 +42,7 @@
                 @if (Model.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="5" class="text-center py-4">No assigned courses found.</td>
+                        <td colspan="5"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No assigned courses found.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                     </tr>
                 }
                 else
