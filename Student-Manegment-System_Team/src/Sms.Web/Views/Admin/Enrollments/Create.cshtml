@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Mvc.Rendering
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
 @model Sms.Web.ViewModels.Admin.Enrollments.EnrollmentCreateVm
 
 @{
@@ -7,8 +7,14 @@
     var courseOptions = (IEnumerable<SelectListItem>)ViewData["CourseOptions"]!;
 }
 
-<section class="mx-auto col-md-8 col-lg-6" aria-labelledby="create-enrollment-heading">
-    <h1 id="create-enrollment-heading" class="h2 mb-4">Enroll a student</h1>
+<section class="met-form-card" aria-labelledby="create-enrollment-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Administration</span>
+            <h1 id="create-enrollment-heading">Enroll a student</h1>
+            <p>Pick a student and a course to enroll them in it.</p>
+        </div>
+    </header>
     <form asp-controller="Enrollments" asp-action="Create" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="mb-3">
@@ -25,7 +31,7 @@
             </select>
             <span asp-validation-for="CourseId" class="text-danger"></span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="met-form-actions">
             <button type="submit" class="btn btn-primary">Create enrollment</button>
             <a class="btn btn-outline-secondary" asp-controller="Enrollments" asp-action="Index">Cancel</a>
         </div>

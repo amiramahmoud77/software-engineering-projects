@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.ViewModels.Admin.Enrollments
 @model PagedList<EnrollmentListItemVm>
 
@@ -8,10 +8,14 @@
 }
 
 <section aria-labelledby="enrollments-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <h1 id="enrollments-heading" class="h2 mb-0">Enrollments</h1>
-        <a class="btn btn-primary" asp-controller="Enrollments" asp-action="Create">Enroll a student</a>
-    </div>
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Administration</span>
+            <h1 id="enrollments-heading">Enrollments</h1>
+            <p>Which student is enrolled in which course, and when they were enrolled.</p>
+        </div>
+        <div class="met-page-head__actions"><a class="btn btn-primary" asp-controller="Enrollments" asp-action="Create">Enroll a student</a></div>
+    </header>
 
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
@@ -22,7 +26,7 @@
         <div class="alert alert-success" role="status">@statusMessage</div>
     }
 
-    <form method="get" class="row g-2 align-items-end mb-3" role="search">
+    <form method="get" class="met-toolbar row g-2 align-items-end" role="search">
         <div class="col-sm-8 col-md-6">
             <label for="enrollment-search" class="form-label">Search by student or course code</label>
             <input id="enrollment-search" class="form-control" type="search" name="search" value="@search" />
@@ -47,7 +51,7 @@
                 @if (Model.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="4" class="text-center py-4">No enrollments found.</td>
+                        <td colspan="4"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No enrollments found.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                     </tr>
                 }
                 else

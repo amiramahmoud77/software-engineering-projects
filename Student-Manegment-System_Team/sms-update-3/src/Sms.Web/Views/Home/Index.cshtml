@@ -1,0 +1,71 @@
+@{
+    ViewData["Title"] = "Home";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var roleName = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Doctor") ? "Doctor" : User.IsInRole("Student") ? "Student" : string.Empty;
+}
+
+@if (isSignedIn)
+{
+    <section class="text-center py-5" aria-labelledby="welcome-heading">
+        <h1 id="welcome-heading" class="display-4 mb-3">Welcome To MET</h1>
+        <p class="lead text-body-secondary mb-1">University Student Management System</p>
+        <p class="text-body-secondary">You are signed in as @roleName. Pick a page from the menu on the side.</p>
+    </section>
+}
+else
+{
+    <section class="text-center py-4" aria-labelledby="home-heading">
+        <h1 id="home-heading" class="display-5 mb-2">Welcome To MET</h1>
+        <p class="lead text-body-secondary mx-auto col-lg-8">
+            University Student Management System: students, doctors, courses, enrollments, attendance and grades.
+        </p>
+    </section>
+
+    <section aria-labelledby="roles-heading" class="py-3">
+        <h2 id="roles-heading" class="h4 text-center mb-4">Choose how you want to sign in</h2>
+
+        <div class="row g-3 justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5">Admin</h3>
+                        <p class="text-body-secondary flex-grow-1">
+                            Adds students and doctors, creates courses and enrolls students in them.
+                        </p>
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-role="Admin">
+                            Sign in as Admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5">Doctor</h3>
+                        <p class="text-body-secondary flex-grow-1">
+                            Sees the courses assigned to them, records attendance and enters grades.
+                        </p>
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-role="Doctor">
+                            Sign in as Doctor
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5">Student</h3>
+                        <p class="text-body-secondary flex-grow-1">
+                            Sees their courses, their grades and their attendance record.
+                        </p>
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-role="Student">
+                            Sign in as Student
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

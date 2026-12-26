@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sms.Web</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Sms.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">MET</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">@User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="nav-link btn btn-link text-dark">Sign out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Sign in</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="container-fluid">
+            <div class="row">
+                <aside class="col-md-3 col-lg-2 border-end bg-body-tertiary pb-3" aria-label="Main menu">
+                    <nav class="nav flex-column gap-1">
+                        <p class="text-uppercase text-body-secondary small fw-semibold mt-2 mb-1">
+                            @(User.IsInRole("Admin") ? "Admin menu" : User.IsInRole("Doctor") ? "Doctor menu" : "Student menu")
+                        </p>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a class="nav-link text-dark" asp-controller="Students" asp-action="Index">Students</a>
+                            <a class="nav-link text-dark" asp-controller="Doctors" asp-action="Index">Doctors</a>
+                            <a class="nav-link text-dark" asp-controller="Courses" asp-action="Index">Courses</a>
+                            <a class="nav-link text-dark" asp-controller="Enrollments" asp-action="Index">Enrollments</a>
+                        }
+                        else if (User.IsInRole("Doctor"))
+                        {
+                            <a class="nav-link text-dark" asp-controller="DoctorCourses" asp-action="Index">My courses</a>
+                            <a class="nav-link text-dark" asp-controller="Attendance" asp-action="Index">Attendance</a>
+                            <a class="nav-link text-dark" asp-controller="Grades" asp-action="Index">Grades</a>
+                        }
+                        else if (User.IsInRole("Student"))
+                        {
+                            <a class="nav-link text-dark" asp-controller="StudentPortal" asp-action="Dashboard">Dashboard</a>
+                            <a class="nav-link text-dark" asp-controller="StudentPortal" asp-action="Courses">My courses</a>
+                            <a class="nav-link text-dark" asp-controller="StudentPortal" asp-action="Grades">My grades</a>
+                            <a class="nav-link text-dark" asp-controller="StudentPortal" asp-action="Attendance">My attendance</a>
+                        }
+                    </nav>
+                </aside>
+
+                <main role="main" class="col-md-9 col-lg-10 pb-3 pt-2">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - Sms.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

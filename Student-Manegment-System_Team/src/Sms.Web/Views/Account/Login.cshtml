@@ -1,31 +1,198 @@
+@using System.Linq
 @model Sms.Web.ViewModels.Account.LoginViewModel
 
 @{
     ViewData["Title"] = "Sign in";
+    ViewData["BodyClass"] = "met-auth-body";
+
     var returnUrl = ViewData["ReturnUrl"] as string;
+    var requestedRole = ViewData["Role"] as string;
+
+    var errors = ViewData.ModelState.Values
+        .SelectMany(entry => entry.Errors)
+        .Select(error => error.ErrorMessage)
+        .Where(message => !string.IsNullOrWhiteSpace(message))
+        .Distinct()
+        .ToList();
+
+    var roles = new[]
+    {
+        new
+        {
+            Key = "Doctor",
+            Slug = "doctor",
+            Title = "Doctor",
+            Blurb = "Record attendance and enter grades for the courses assigned to you.",
+            Demo = "doctor@gmail.com / Doctor@123"
+        },
+        new
+        {
+            Key = "Admin",
+            Slug = "admin",
+            Title = "Admin",
+            Blurb = "Manage students, doctors, courses and enrollments across the faculty.",
+            Demo = "admin@gmail.com / Admin@123"
+        },
+        new
+        {
+            Key = "Student",
+            Slug = "student",
+            Title = "Student",
+            Blurb = "Follow your courses, your grades and your attendance record.",
+            Demo = "student@gmail.com / Student@123"
+        }
+    };
+
+    var role = roles.FirstOrDefault(item => string.Equals(item.Key, requestedRole, StringComparison.OrdinalIgnoreCase));
+
+    System.Func<string, string> roleIcon = key => key switch
+    {
+        "Doctor" => """
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4.2h6" />
+                <path d="M15.5 4.2H17a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 17 20.2H7a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 7 4.2h1.5" />
+                <path d="M12 9.6v6.4" />
+                <path d="M8.8 12.8h6.4" />
+            </svg>
+            """,
+        "Admin" => """
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z" />
+                <path d="M9.5 12.2l1.8 1.8 3.4-3.6" />
+            </svg>
+            """,
+        _ => """
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8.6L12 4l9 4.6-9 4.6-9-4.6z" />
+                <path d="M7 11.4V16c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6v-4.6" />
+                <path d="M21 8.6v5" />
+            </svg>
+            """
+    };
 }
 
-<section class="mx-auto col-md-8 col-lg-5" aria-labelledby="login-heading">
-    <h1 id="login-heading" class="h2 mb-4">Sign in</h1>
-    <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label">Email</label>
-            <input asp-for="Email" class="form-control" autocomplete="username" inputmode="email" />
-            <span asp-validation-for="Email" class="text-danger"></span>
+<div class="auth-page">
+    @if (role is null)
+    {
+        <div class="auth-inner">
+            <header class="auth-head">
+                <span class="auth-brand">
+                    <span class="auth-brand__mark">MET</span>
+                    <span class="auth-brand__name">Student Management System</span>
+                </span>
+                <h1 id="login-heading" class="auth-title">Choose how you sign in</h1>
+                <p class="auth-subtitle">
+                    Pick your role and its sign-in form opens. Each role has its own part of the system.
+                </p>
+            </header>
+
+            <div class="role-pick-grid">
+                @foreach (var item in roles)
+                {
+                    <a class="role-pick role-pick--@item.Slug"
+                       asp-controller="Account"
+                       asp-action="Login"
+                       asp-route-role="@item.Key"
+                       aria-label="Sign in as @item.Title">
+                        <span class="role-pick__icon" aria-hidden="true">@Html.Raw(roleIcon(item.Key))</span>
+                        <span class="role-pick__body">
+                            <span class="role-pick__title">@item.Title</span>
+                            <span class="role-pick__desc">@item.Blurb</span>
+                        </span>
+                        <span class="role-pick__cta">
+                            Continue as @item.Title
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14" />
+                                <path d="M13 6l6 6-6 6" />
+                            </svg>
+                        </span>
+                    </a>
+                }
+            </div>
+
+            <p class="auth-foot">
+                Not sure which one you are? <a asp-controller="Home" asp-action="Index">Go back to the home page</a>.
+            </p>
         </div>
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label">Password</label>
-            <input asp-for="Password" class="form-control" autocomplete="current-password" />
-            <span asp-validation-for="Password" class="text-danger"></span>
+    }
+    else
+    {
+        <div class="auth-inner auth-inner--narrow">
+            <header class="auth-head auth-head--compact">
+                <span class="auth-brand">
+                    <span class="auth-brand__mark">MET</span>
+                    <span class="auth-brand__name">Student Management System</span>
+                </span>
+            </header>
+
+            <div class="auth-card auth-card--@role.Slug">
+                <span class="auth-card__icon" aria-hidden="true">@Html.Raw(roleIcon(role.Key))</span>
+                <h1 id="login-heading" class="auth-card__title">Sign in as @role.Title</h1>
+                <p class="auth-card__sub">@role.Blurb</p>
+
+                @if (errors.Count > 0)
+                {
+                    <div class="alert alert-danger auth-alert" role="alert">
+                        <p class="fw-semibold mb-1">We could not sign you in:</p>
+                        <ul class="mb-0 ps-3">
+                            @foreach (var message in errors)
+                            {
+                                <li>@message</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Login" method="post" aria-labelledby="login-heading">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <input type="hidden" name="role" value="@role.Key" />
+
+                    <div class="auth-field">
+                        <label class="form-label" for="login-email">Email</label>
+                        <input class="form-control"
+                               id="login-email"
+                               name="Email"
+                               type="email"
+                               value="@Model.Email"
+                               placeholder="@(role.Slug + "@gmail.com")"
+                               autocomplete="username"
+                               inputmode="email"
+                               required
+                               autofocus />
+                    </div>
+
+                    <div class="auth-field">
+                        <label class="form-label" for="login-password">Password</label>
+                        <input class="form-control"
+                               id="login-password"
+                               name="Password"
+                               type="password"
+                               placeholder="Your password"
+                               autocomplete="current-password"
+                               required />
+                    </div>
+
+                    <div class="form-check auth-remember">
+                        <input class="form-check-input" type="checkbox" name="RememberMe" value="true" id="login-remember" @(Model.RememberMe ? "checked" : null) />
+                        <label class="form-check-label" for="login-remember">Keep me signed in</label>
+                    </div>
+
+                    <button type="submit" class="btn auth-submit">Sign in as @role.Title</button>
+                </form>
+
+                <p class="auth-card__demo">Demo account: <strong>@role.Demo</strong></p>
+
+                <a class="auth-card__back" asp-controller="Account" asp-action="Login">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5" />
+                        <path d="M11 6l-6 6 6 6" />
+                    </svg>
+                    Choose a different role
+                </a>
+            </div>
         </div>
-        <div class="form-check mb-3">
-            <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
-        </div>
-        <button type="submit" class="btn btn-primary">Sign in</button>
-    </form>
-</section>
+    }
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

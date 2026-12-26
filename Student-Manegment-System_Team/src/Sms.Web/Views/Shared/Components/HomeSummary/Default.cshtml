@@ -1,0 +1,50 @@
+@model Sms.Web.ViewModels.Home.HomeSummaryVm
+
+@if (Model.Stats.Count > 0)
+{
+    <div class="met-stats">
+        @foreach (var stat in Model.Stats)
+        {
+            <article class="met-stat met-stat--@stat.Variant">
+                <p class="met-stat__label">@stat.Label</p>
+                <p class="met-stat__value">@stat.Value</p>
+                <p class="met-stat__note">@stat.Note</p>
+            </article>
+        }
+    </div>
+}
+
+<section class="met-panel" aria-labelledby="home-summary-list-heading">
+    <div class="met-panel__head">
+        <div>
+            <h2 id="home-summary-list-heading">@Model.ListTitle</h2>
+            <p>@Model.ListHint</p>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" asp-controller="@Model.ListController" asp-action="@Model.ListAction">@Model.ListLinkText</a>
+    </div>
+    <div class="met-panel__body met-panel__body--flush">
+        @if (Model.Rows.Count == 0)
+        {
+            <div class="met-empty">
+                <span class="met-empty__icon" aria-hidden="true">&#8212;</span>
+                <p class="met-empty__title">Nothing here yet</p>
+                <p>@Model.EmptyText</p>
+            </div>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var row in Model.Rows)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <span>
+                            <span class="d-block fw-semibold">@row.Title</span>
+                            <span class="text-body-secondary small">@row.Meta</span>
+                        </span>
+                        <span class="met-badge met-badge--@Model.Role">@row.Badge</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

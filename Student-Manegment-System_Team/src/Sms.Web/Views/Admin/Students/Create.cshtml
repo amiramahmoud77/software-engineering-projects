@@ -1,11 +1,17 @@
-@model Sms.Web.ViewModels.Admin.Students.StudentCreateVm
+﻿@model Sms.Web.ViewModels.Admin.Students.StudentCreateVm
 
 @{
     ViewData["Title"] = "Add student";
 }
 
-<section class="mx-auto col-md-8 col-lg-6" aria-labelledby="create-student-heading">
-    <h1 id="create-student-heading" class="h2 mb-4">Add student</h1>
+<section class="met-form-card" aria-labelledby="create-student-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Administration</span>
+            <h1 id="create-student-heading">Add student</h1>
+            <p>Create a student account. The student signs in with this email and the temporary password.</p>
+        </div>
+    </header>
     <form asp-controller="Students" asp-action="Create" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="mb-3">
@@ -28,7 +34,7 @@
             <input asp-for="Password" class="form-control" autocomplete="new-password" />
             <span asp-validation-for="Password" class="text-danger"></span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="met-form-actions">
             <button type="submit" class="btn btn-primary">Create student</button>
             <a class="btn btn-outline-secondary" asp-controller="Students" asp-action="Index">Cancel</a>
         </div>

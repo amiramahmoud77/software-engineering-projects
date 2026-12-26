@@ -39,9 +39,10 @@ public sealed class StudentService(
         var totalCount = await query.CountAsync();
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
         page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+        // Roster order: students are listed in the order they joined, so the seeded roster
+        // reads the same way on every run.
         var items = await query
-            .OrderBy(student => student.User.FullName)
-            .ThenBy(student => student.StudentId)
+            .OrderBy(student => student.StudentId)
             .Paginate(page, pageSize)
             .Select(student => new StudentListItemVm
             {

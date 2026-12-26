@@ -1,0 +1,160 @@
+@using Sms.Web.ViewModels.Student.Portal
+@model StudentPortalVm
+
+@{
+    ViewData["Title"] = "My dashboard";
+    var recentGrades = Model.Grades.Take(5).ToList();
+    var recentAttendance = Model.Attendance.Take(5).ToList();
+}
+
+<section aria-labelledby="student-dashboard-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Student portal</span>
+            <h1 id="student-dashboard-heading">Welcome, @Model.FullName</h1>
+            <p>@Model.Email &middot; @Model.Phone</p>
+        </div>
+        <div class="met-page-head__actions">
+            <a class="btn btn-outline-primary" asp-controller="StudentPortal" asp-action="Courses">My courses</a>
+            <a class="btn btn-primary" asp-controller="StudentPortal" asp-action="Grades">My grades</a>
+        </div>
+    </header>
+
+    <div class="met-stats">
+        <article class="met-stat met-stat--student">
+            <p class="met-stat__label">Courses</p>
+            <p class="met-stat__value">@Model.Courses.Count</p>
+            <p class="met-stat__note">@Model.CreditHours credit hours this term</p>
+        </article>
+        <article class="met-stat met-stat--student">
+            <p class="met-stat__label">Average score</p>
+            <p class="met-stat__value">@(Model.AverageScore?.ToString("F2") ?? "-")</p>
+            <p class="met-stat__note">Across all recorded grades, out of 100</p>
+        </article>
+        <article class="met-stat met-stat--doctor">
+            <p class="met-stat__label">Days present</p>
+            <p class="met-stat__value">@Model.PresentCount</p>
+            <p class="met-stat__note">Sessions your doctors marked present</p>
+        </article>
+        <article class="met-stat met-stat--admin">
+            <p class="met-stat__label">Days absent</p>
+            <p class="met-stat__value">@Model.AbsentCount</p>
+            <p class="met-stat__note">Sessions your doctors marked absent</p>
+        </article>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="met-panel h-100" aria-labelledby="recent-grades-heading">
+                <div class="met-panel__head">
+                    <div>
+                        <h2 id="recent-grades-heading">Latest grades</h2>
+                        <p>The five most recent grades your doctors entered.</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="StudentPortal" asp-action="Grades">See all</a>
+                </div>
+                <div class="met-panel__body met-panel__body--flush">
+                    @if (recentGrades.Count == 0)
+                    {
+                        <div class="met-empty">
+                            <span class="met-empty__icon" aria-hidden="true">%</span>
+                            <p class="met-empty__title">No grades yet</p>
+                            <p>Grades appear here as soon as one of your doctors enters them.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle">
+                                <caption class="visually-hidden">Your latest grades</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Course</th>
+                                        <th scope="col">Grade type</th>
+                                        <th scope="col">Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var grade in recentGrades)
+                                    {
+                                        <tr>
+                                            <th scope="row">@grade.CourseCode</th>
+                                            <td>@grade.GradeType</td>
+                                            <td><span class="met-badge">@grade.Score.ToString("F2")</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="met-panel h-100" aria-labelledby="recent-attendance-heading">
+                <div class="met-panel__head">
+                    <div>
+                        <h2 id="recent-attendance-heading">Recent attendance</h2>
+                        <p>Your last five recorded sessions.</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="StudentPortal" asp-action="Attendance">See all</a>
+                </div>
+                <div class="met-panel__body met-panel__body--flush">
+                    @if (recentAttendance.Count == 0)
+                    {
+                        <div class="met-empty">
+                            <span class="met-empty__icon" aria-hidden="true">&#10003;</span>
+                            <p class="met-empty__title">No attendance recorded yet</p>
+                            <p>Your record fills in once your doctors start marking sessions.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var record in recentAttendance)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                                    <span>
+                                        <span class="d-block fw-semibold">@record.CourseCode</span>
+                                        <span class="text-body-secondary small">@record.DateUtc.ToLocalTime().ToString("yyyy-MM-dd")</span>
+                                    </span>
+                                    @if (record.IsPresent)
+                                    {
+                                        <span class="met-badge met-badge--ok">Present</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="met-badge met-badge--warn">Absent</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="met-panel" aria-labelledby="student-links-heading">
+        <div class="met-panel__head">
+            <div>
+                <h2 id="student-links-heading">Where to next</h2>
+                <p>Everything on your record, one click away.</p>
+            </div>
+        </div>
+        <div class="met-panel__body">
+            <div class="met-links">
+                <a class="met-link-card" asp-controller="StudentPortal" asp-action="Courses">
+                    <span>My courses<span class="met-link-card__hint">@Model.Courses.Count enrolled</span></span>
+                </a>
+                <a class="met-link-card" asp-controller="StudentPortal" asp-action="Grades">
+                    <span>My grades<span class="met-link-card__hint">@Model.Grades.Count recorded</span></span>
+                </a>
+                <a class="met-link-card" asp-controller="StudentPortal" asp-action="Attendance">
+                    <span>My attendance<span class="met-link-card__hint">@(Model.PresentCount + Model.AbsentCount) sessions</span></span>
+                </a>
+            </div>
+        </div>
+    </section>
+</section>

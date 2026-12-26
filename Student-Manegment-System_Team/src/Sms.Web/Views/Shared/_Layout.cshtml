@@ -1,45 +1,75 @@
-﻿<!DOCTYPE html>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    string MenuClass(string controller, string? action = null)
+    {
+        var controllerMatches = string.Equals(controller, currentController, StringComparison.OrdinalIgnoreCase);
+        var actionMatches = string.IsNullOrEmpty(action)
+            || string.Equals(action, currentAction, StringComparison.OrdinalIgnoreCase);
+        return controllerMatches && actionMatches ? "nav-link active" : "nav-link";
+    }
+
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var displayName = User.Identity?.Name ?? string.Empty;
+    var roleName = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Doctor") ? "Doctor" : User.IsInRole("Student") ? "Student" : string.Empty;
+    var initial = string.IsNullOrWhiteSpace(displayName) ? "?" : displayName.Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Sms.Web</title>
+    <title>@ViewData["Title"] - MET Student Management</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Sms.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(ViewData["BodyClass"] as string)">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Sms.Web</a>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm met-navbar">
+            <div class="container-fluid px-3 px-lg-4">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">M</span>
+                    <span class="brand-text">
+                        <span class="brand-title">MET</span>
+                        <span class="brand-sub">Student Management</span>
+                    </span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav align-items-sm-center gap-sm-2">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (isSignedIn)
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-dark">@User.Identity.Name</span>
+                                <span class="met-user-chip">
+                                    <span class="avatar" aria-hidden="true">@initial</span>
+                                    <span>
+                                        @displayName
+                                        @if (!string.IsNullOrEmpty(roleName))
+                                        {
+                                            <span class="d-block" style="font-size:.7rem;opacity:.7">@roleName</span>
+                                        }
+                                    </span>
+                                </span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">Sign out</button>
+                                    <button type="submit" class="nav-link btn btn-link">Sign out</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Sign in</a>
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Sign in</a>
                             </li>
                         }
                     </ul>
@@ -47,15 +77,57 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    @if (isSignedIn)
+    {
+        <div class="container-fluid flex-grow-1 px-0">
+            <div class="row g-0">
+                <aside class="col-md-3 col-lg-2 met-sidebar" aria-label="Main menu">
+                    <nav class="nav flex-column gap-1">
+                        <p class="menu-title">
+                            @(User.IsInRole("Admin") ? "Admin menu" : User.IsInRole("Doctor") ? "Doctor menu" : "Student menu")
+                        </p>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a class="@MenuClass("Students")" asp-controller="Students" asp-action="Index">Students</a>
+                            <a class="@MenuClass("Doctors")" asp-controller="Doctors" asp-action="Index">Doctors</a>
+                            <a class="@MenuClass("Courses")" asp-controller="Courses" asp-action="Index">Courses</a>
+                            <a class="@MenuClass("Enrollments")" asp-controller="Enrollments" asp-action="Index">Enrollments</a>
+                        }
+                        else if (User.IsInRole("Doctor"))
+                        {
+                            <a class="@MenuClass("DoctorCourses")" asp-controller="DoctorCourses" asp-action="Index">My courses</a>
+                            <a class="@MenuClass("Attendance")" asp-controller="Attendance" asp-action="Index">Attendance</a>
+                            <a class="@MenuClass("Grades")" asp-controller="Grades" asp-action="Index">Grades</a>
+                        }
+                        else if (User.IsInRole("Student"))
+                        {
+                            <a class="@MenuClass("StudentPortal", "Dashboard")" asp-controller="StudentPortal" asp-action="Dashboard">Dashboard</a>
+                            <a class="@MenuClass("StudentPortal", "Courses")" asp-controller="StudentPortal" asp-action="Courses">My courses</a>
+                            <a class="@MenuClass("StudentPortal", "Grades")" asp-controller="StudentPortal" asp-action="Grades">My grades</a>
+                            <a class="@MenuClass("StudentPortal", "Attendance")" asp-controller="StudentPortal" asp-action="Attendance">My attendance</a>
+                        }
+                    </nav>
+                </aside>
+
+                <main role="main" class="col-md-9 col-lg-10 px-3 px-lg-4 py-4">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <main role="main" class="met-public">
             @RenderBody()
         </main>
-    </div>
+    }
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Sms.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="met-footer">
+        <div class="container-fluid px-3 px-lg-4 d-flex flex-wrap gap-2 justify-content-between">
+            <span>&copy; 2026 MET &middot; University Student Management System</span>
+            <span><a asp-controller="Home" asp-action="Privacy">Privacy</a></span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

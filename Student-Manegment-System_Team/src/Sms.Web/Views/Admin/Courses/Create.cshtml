@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Mvc.Rendering
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
 @model Sms.Web.ViewModels.Admin.Courses.CourseCreateVm
 
 @{
@@ -6,8 +6,14 @@
     var doctorOptions = (IEnumerable<SelectListItem>)ViewData["DoctorOptions"]!;
 }
 
-<section class="mx-auto col-md-8 col-lg-6" aria-labelledby="create-course-heading">
-    <h1 id="create-course-heading" class="h2 mb-4">Add course</h1>
+<section class="met-form-card" aria-labelledby="create-course-heading">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Administration</span>
+            <h1 id="create-course-heading">Add course</h1>
+            <p>Add a course to the catalog and assign the doctor who teaches it.</p>
+        </div>
+    </header>
     <form asp-controller="Courses" asp-action="Create" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="mb-3">
@@ -32,7 +38,7 @@
             </select>
             <span asp-validation-for="DoctorId" class="text-danger"></span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="met-form-actions">
             <button type="submit" class="btn btn-primary">Create course</button>
             <a class="btn btn-outline-secondary" asp-controller="Courses" asp-action="Index">Cancel</a>
         </div>

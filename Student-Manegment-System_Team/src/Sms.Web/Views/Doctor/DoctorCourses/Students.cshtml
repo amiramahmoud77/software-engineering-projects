@@ -1,4 +1,4 @@
-@using Sms.Web.Common
+﻿@using Sms.Web.Common
 @using Sms.Web.ViewModels.Doctor.Courses
 @model CourseStudentsVm
 
@@ -7,12 +7,16 @@
 }
 
 <section aria-labelledby="course-students-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <h1 id="course-students-heading" class="h2 mb-0">Enrolled students</h1>
-        <a class="btn btn-outline-secondary" asp-controller="DoctorCourses" asp-action="Index">
+    <header class="met-page-head">
+        <div>
+            <span class="met-page-head__eyebrow">Teaching</span>
+            <h1 id="course-students-heading">Enrolled students</h1>
+            <p>Students currently enrolled in this course.</p>
+        </div>
+        <div class="met-page-head__actions"><a class="btn btn-outline-secondary" asp-controller="DoctorCourses" asp-action="Index">
             Back to my courses
-        </a>
-    </div>
+        </a></div>
+    </header>
 
     <div class="table-responsive" tabindex="0" role="region" aria-label="Students enrolled in this course">
         <table class="table table-striped align-middle">
@@ -27,7 +31,7 @@
                 @if (Model.Students.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="2" class="text-center py-4">No active students are enrolled in this course.</td>
+                        <td colspan="2"><div class="met-empty"><span class="met-empty__icon" aria-hidden="true">&#8212;</span><p class="met-empty__title">No active students are enrolled in this course.</p><p>Nothing to show yet. It will appear here as soon as it is added.</p></div></td>
                     </tr>
                 }
                 else
